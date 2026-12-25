@@ -1,0 +1,73 @@
+diff --git a/cosmos/cosmos.html b/cosmos/cosmos.html
+index 7b73baa..7b940d1 100644
+--- a/cosmos/cosmos.html
++++ b/cosmos/cosmos.html
+@@ -190,7 +190,7 @@ canvas.grabbing{cursor:grabbing}
+   color:var(--ink-2); font-family:var(--mono); font-size:var(--s--2); letter-spacing:.1em;
+   text-transform:uppercase; padding:.5em 1em; border-radius:2px; cursor:pointer}
+ /* a one-line instruction that matches the gestures a finger can actually make */
+-.touchhint{display:none; position:fixed; left:0; right:0; bottom:58px; z-index:5;
++.touchhint{display:none; flex:0 0 100%; padding-bottom:.4rem;
+   text-align:center; pointer-events:none; font-family:var(--mono); font-size:10.5px;
+   letter-spacing:.13em; text-transform:uppercase; color:#8e8879;
+   text-shadow:0 1px 8px rgba(7,13,28,.95); transition:opacity .8s ease}
+@@ -199,18 +199,20 @@ canvas.grabbing{cursor:grabbing}
+    The old rule here simply hid the region list and the help text, which on a
+    phone left a canvas, a gate and two 15px links -- no way to reach a region
+    and no way to move in or out, since dollying was wheel-only. Coarse pointers
+-   now get real targets: the regions become a scrollable row along the bottom,
++   now get real targets: the regions wrap into centred rows along the bottom,
+    every control clears 44px, and the instructions describe gestures that exist
+-   on a touchscreen. */
++   on a touchscreen.
++   They wrap rather than scroll because a scrolling row with its scrollbar
++   hidden cut "Philagraphic Art" at the edge and gave no sign that Postmark
++   Designs and Hiroshima's Trees were there at all. The hint is the first line
++   of the same box, so however many rows a phone needs it sits above them. */
+ @media (max-width:760px){
+   .hud.bl{display:none}
+   .regions{position:fixed; right:0; left:0; top:auto; bottom:0; transform:none;
+-    flex-direction:row; align-items:stretch; gap:0;
+-    overflow-x:auto; -webkit-overflow-scrolling:touch;
+-    padding:.3rem .6rem calc(.3rem + env(safe-area-inset-bottom));
+-    background:linear-gradient(to top, rgba(7,13,28,.86), rgba(7,13,28,0));
+-    scrollbar-width:none}
+-  .regions::-webkit-scrollbar{display:none}
++    flex-direction:row; flex-wrap:wrap; justify-content:center;
++    align-items:stretch; gap:0; pointer-events:none;
++    padding:1.6rem .2rem calc(.3rem + env(safe-area-inset-bottom));
++    background:linear-gradient(to top, rgba(7,13,28,.88), rgba(7,13,28,.78) 78%, rgba(7,13,28,0))}
+   .regions button{flex:0 0 auto; min-height:44px; padding:0 .85em;
+     display:flex; align-items:center; white-space:nowrap; font-size:11px}
+   .hud.tl{top:0}
+@@ -222,6 +224,11 @@ canvas.grabbing{cursor:grabbing}
+   .gate button{width:100%; max-width:19rem; min-height:48px; font-size:12.5px}
+   .touchhint{display:block}
+ }
++/* From 601px the menu is the full pill rather than the burger, and up to about
++   860px it reaches the corner where Introduction stands. It steps below. */
++@media (min-width:601px) and (max-width:860px){
++  .hud.tl{top:64px}
++}
+ @media (hover:none) and (pointer:coarse){
+   .regions button{min-height:44px}
+   .replay{min-height:44px; display:inline-flex; align-items:center}
+@@ -232,7 +239,6 @@ canvas.grabbing{cursor:grabbing}
+ <div class="vignette" aria-hidden="true"></div>
+ 
+ <div class="hud tl"><button class="brand replay" id="replayIntro">Introduction</button></div>
+-<div class="touchhint" id="touchHint">Drag to look &middot; pinch to fly &middot; tap a work</div>
+ <div class="hud bl">
+   <span id="tourState">Touring the artworld</span><br>
+   Drag or scroll to take over &middot; click a work to approach<br>
+@@ -241,7 +247,9 @@ canvas.grabbing{cursor:grabbing}
+   <b>Alt</b>+drag tumble &middot; <b>Alt</b>+middle track &middot; <b>Alt</b>+right dolly
+ </div>
+ 
+-<nav class="regions" id="regions" aria-label="Regions of the artworld"></nav>
++<nav class="regions" id="regions" aria-label="Regions of the artworld">
++  <div class="touchhint" id="touchHint">Drag to look &middot; pinch to fly &middot; tap a work</div>
++</nav>
+ 
+ <div class="lift" id="lift" role="dialog" aria-modal="true" aria-label="Selected work">
+   <div class="liftbg" id="liftbg"></div>
