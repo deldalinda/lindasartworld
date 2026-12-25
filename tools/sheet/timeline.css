@@ -1,0 +1,375 @@
+/* The archive as seventeen years read left to right. A year's WIDTH is its
+   output, so the shape of a working life is legible before a title is. */
+.lsw-tl{--void:#070d1c;--deep:#0a1226;--panel:#0b1326;--ink:#e8e3d6;
+  --dim:#c8cedb;--faint:#a9b3c7;--gold:#c8b98a;--terra:#c8956f;
+  --mono:'Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:Literata,Georgia,serif;--sans:Manrope,'Helvetica Neue',Arial,sans-serif;
+  --out:cubic-bezier(.22,.72,.26,1);--rise:cubic-bezier(.16,1,.3,1);
+  position:relative;color:var(--ink);font-family:var(--mono);
+  background:var(--void);
+  /* Full bleed. Twenty Twenty-Five clamps post content to 645px AND sets the
+     side margins with !important, so a rule that only sets width never wins -
+     both have to answer in kind. clientWidth, never 100vw, which counts the
+     scrollbar and buys a horizontal scrollbar on every page it touches. */
+  max-width:none!important;width:var(--tlvw,100vw);
+  margin-left:calc(50% - var(--tlvw,100vw)/2)!important;
+  margin-right:calc(50% - var(--tlvw,100vw)/2)!important}
+.lsw-tl *{box-sizing:border-box}
+
+/* the sky, behind the whole archive - head, tags, ribbon and all */
+.tl-sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;
+  pointer-events:none;display:block}
+/* Lift the page above the sky - but NOT the lightbox, which is fixed. This
+   rule outranks .tl-lift and turned it back into a block in the flow, which
+   is why a zoomed work appeared below the timeline and left a hole in the
+   page whenever nothing was open. */
+.lsw-tl > *:not(.tl-sky):not(.tl-lift){position:relative;z-index:1}
+
+.tl-head{padding:clamp(5.5rem,11vh,8rem) clamp(18px,5vw,64px) 0;max-width:1500px}
+.tl-head h1{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:-.02em;
+  font-size:clamp(2.2rem,6vw,4rem);line-height:1;color:var(--ink)}
+.tl-head h1 em{font-style:italic;color:var(--gold)}
+.tl-sub{margin:.7rem 0 0;font-size:1.02rem;line-height:1.7;color:var(--dim);
+  font-family:var(--sans);max-width:46ch}
+
+.tl-tags{display:flex;flex-wrap:wrap;gap:.5rem .6rem;padding:1.5rem 0 .2rem}
+.tl-tags button{cursor:pointer;background:none;border:1px solid rgba(169,179,199,.4);
+  padding:.5em 1em;font-family:var(--mono);font-size:.9rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint);border-radius:100px;
+  transition:border-color .2s var(--out),color .2s var(--out),background .2s var(--out)}
+.tl-tags button:hover{border-color:var(--terra);color:var(--terra)}
+.tl-tags button[aria-pressed=true]{background:var(--terra);border-color:var(--terra);
+  color:#0b1326}
+.tl-tags button em{font-style:normal;opacity:.55;margin-left:.5em}
+
+/* ---- the ribbon ---- */
+/* The year and its piece count sit at the FOOT of each column, so the hint
+   was printed straight across them - thirty-four markers deep. The stage
+   keeps a band of its own below the ribbon now, and the hint lives in it. */
+.tl-stage{position:relative;margin-top:clamp(1.4rem,3.5vh,2.6rem);
+  --tlpt:clamp(1.2rem,3vh,2.4rem); --tlpb:clamp(5.4rem,9vh,7rem);
+  padding:var(--tlpt) 0 var(--tlpb);cursor:grab;touch-action:pan-y;
+  background:
+    radial-gradient(130% 80% at 50% 0%, rgba(26,38,72,.34), transparent 70%),
+    linear-gradient(180deg, rgba(10,18,38,.3), rgba(7,13,28,0))}
+.tl-stage.drag{cursor:grabbing}
+.tl-stage.drag .tl-cell{pointer-events:none}
+.tl-rail{position:relative;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tl-rail::-webkit-scrollbar{display:none}
+.tl-track{display:flex;align-items:stretch;height:clamp(340px,52vh,560px);
+  padding:0 clamp(18px,5vw,64px)}
+
+.tl-yr{position:relative;flex:0 0 auto;display:flex;flex-direction:column;
+  justify-content:center;
+  padding:0 clamp(14px,1.6vw,30px) 0 clamp(78px,7vw,132px)}
+/* ---- the marker: a rule with a light in it, and the year beside it ---- */
+.tl-mark{position:absolute;left:clamp(14px,1.6vw,30px);top:0;bottom:0;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  pointer-events:none;user-select:none;z-index:2}
+.tl-mark .rule{display:block;width:2px;flex:1 1 auto;border-radius:2px;
+  position:relative;overflow:hidden;margin:0 0 .7rem;
+  background:linear-gradient(180deg,rgba(200,149,111,.55),rgba(169,179,199,.08));
+  opacity:.5;transition:opacity .6s var(--out)}
+.tl-mark .rule::after{content:'';position:absolute;left:0;top:-45%;
+  width:2px;height:45%;border-radius:2px;
+  background:linear-gradient(180deg,transparent,#ffd9b0);
+  box-shadow:0 0 12px 2px rgba(255,217,176,.6);
+  animation:tl-fall 3.4s ease-in-out infinite}
+@keyframes tl-fall{
+  0%{transform:translateY(0);opacity:0}
+  12%{opacity:1}
+  70%{transform:translateY(240%);opacity:1}
+  100%{transform:translateY(240%);opacity:0}
+}
+.tl-mark .num{font-family:var(--serif);font-weight:600;
+  font-size:clamp(1.5rem,2.6vw,2.5rem);line-height:1;letter-spacing:-.01em;
+  color:rgba(232,227,214,.42);transition:color .6s var(--out),transform .7s var(--rise)}
+.tl-mark .cnt{margin-top:.3rem;font-size:.8rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);opacity:.6;
+  transition:opacity .6s var(--out)}
+/* the year under the eye is the lit one */
+.tl-yr.here .tl-mark .rule{opacity:1}
+.tl-yr.here .tl-mark .num{color:var(--gold);transform:translateY(-2px)}
+.tl-yr.here .tl-mark .cnt{opacity:1}
+.tl-yr.undated .tl-mark .num{font-size:clamp(1.1rem,1.8vw,1.5rem);letter-spacing:.06em}
+
+.tl-row{display:flex;gap:clamp(8px,.9vw,16px);align-items:flex-end}
+.tl-row + .tl-row{margin-top:clamp(8px,.9vw,16px)}
+
+.tl-cell{position:relative;flex:0 0 auto;display:block;padding:0;border:0;
+  background:none;cursor:pointer;line-height:0;
+  transition:opacity .35s var(--out),transform .5s var(--rise),filter .35s var(--out)}
+.tl-cell{aspect-ratio:var(--ar,1.3)}
+.tl-cell img{display:block;height:100%;width:100%;object-fit:cover;
+  background:#0d1426;filter:saturate(.92) brightness(.92);
+  transition:filter .4s var(--out),transform .6s var(--out)}
+.tl-cell:hover img{filter:saturate(1.05) brightness(1.06);transform:translateY(-3px)}
+.tl-cell:focus-visible{outline:2px solid var(--terra);outline-offset:4px}
+.tl-cell .tip{position:absolute;left:0;right:0;bottom:0;padding:.5rem .55rem .45rem;
+  font-size:.7rem;letter-spacing:.05em;line-height:1.3;color:var(--ink);
+  background:linear-gradient(0deg,rgba(7,13,28,.92),rgba(7,13,28,0));
+  opacity:0;transition:opacity .25s var(--out);text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-cell:hover .tip,.tl-cell:focus-visible .tip{opacity:1}
+/* The project a piece belongs to. It was near-black on brown, which is the
+   one pairing that cannot be read at this size - it is a dark glass chip
+   with warm light type now, so it sits on any picture underneath it. */
+/* Luminous frosted white with dark type. Warm light on dark glass read as
+   mud at this size; this is the one combination that stays legible over a
+   photograph as easily as over a pencil drawing. */
+.tl-cell .pj{position:absolute;left:8px;top:8px;padding:.32em .7em;
+  font-family:var(--mono);font-size:.64rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:#14243f;
+  background:rgba(255,253,248,.88);border:1px solid rgba(255,255,255,.7);
+  border-radius:100px;
+  -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);
+  box-shadow:0 3px 14px rgba(0,0,0,.4)}
+/* filtered out: dimmed, never removed, so the shape of the years survives */
+.lsw-tl[data-filter] .tl-cell[data-off='1']{opacity:.1;filter:grayscale(1)}
+
+/* ---- the two quiet arrows at the edges ---- */
+/* centred on the RIBBON, not on the box: the band below it is not part of
+   what these scroll, so half the difference in padding comes back off */
+.tl-arrow{position:absolute;top:calc(50% - (var(--tlpb) - var(--tlpt))/2);
+  transform:translateY(-50%);z-index:6;
+  width:clamp(52px,4.4vw,72px);height:clamp(84px,11vh,124px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid rgba(232,227,214,.22);border-radius:100px;
+  background:rgba(12,20,40,.42);
+  -webkit-backdrop-filter:blur(9px) saturate(1.3);backdrop-filter:blur(9px) saturate(1.3);
+  transition:background .25s var(--out),border-color .25s var(--out),
+             opacity .35s var(--out),transform .3s var(--out)}
+.tl-arrow.l{left:clamp(10px,1.6vw,26px)}
+.tl-arrow.r{right:clamp(10px,1.6vw,26px)}
+.tl-arrow span{display:block;width:15px;height:15px;
+  border-right:2px solid rgba(232,227,214,.9);border-bottom:2px solid rgba(232,227,214,.9)}
+.tl-arrow.l span{transform:rotate(135deg);margin-left:5px}
+.tl-arrow.r span{transform:rotate(-45deg);margin-right:5px}
+.tl-arrow:hover{background:rgba(200,149,111,.3);border-color:var(--terra)}
+.tl-arrow.l:hover{transform:translateY(-50%) translateX(-3px)}
+.tl-arrow.r:hover{transform:translateY(-50%) translateX(3px)}
+.tl-arrow[disabled]{opacity:.16;cursor:default}
+.tl-arrow[disabled]:hover{background:rgba(12,20,40,.42);border-color:rgba(232,227,214,.22);
+  transform:translateY(-50%)}
+
+/* ---- the instruction, which retires once it has been understood ---- */
+.tl-hint{position:absolute;left:50%;bottom:clamp(15px,2.6vh,28px);
+  transform:translateX(-50%);z-index:5;pointer-events:none;
+  display:flex;align-items:center;gap:1.1rem;
+  padding:.72em 1.5em;border-radius:100px;
+  background:rgba(10,16,32,.42);border:1px solid rgba(232,227,214,.14);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  font-family:var(--mono);font-size:.8rem;letter-spacing:.17em;
+  text-transform:uppercase;color:rgba(232,227,214,.82);white-space:nowrap;
+  text-shadow:0 2px 12px rgba(0,0,0,.85)}
+.tl-hint i{display:block;width:34px;height:1px;background:rgba(232,227,214,.4);
+  position:relative;overflow:hidden;font-style:normal}
+.tl-hint i::after{content:'';position:absolute;left:-34px;top:0;width:34px;height:1px;
+  background:var(--terra);animation:tl-slide 2.4s ease-in-out infinite}
+@keyframes tl-slide{0%{transform:translateX(0)}60%{transform:translateX(68px)}100%{transform:translateX(68px)}}
+/* it stays: a gesture nobody has met should not stop explaining itself */
+
+/* the scale under the ribbon */
+.tl-scale{display:flex;padding:.9rem clamp(18px,5vw,64px) clamp(4rem,9vh,7rem);
+  max-width:100%;overflow:hidden}
+.tl-scale .mk{flex:0 0 auto;font-size:.72rem;letter-spacing:.12em;color:var(--faint);
+  border-top:1px solid rgba(169,179,199,.22);padding-top:.5rem}
+
+/* ---- the lift, the same object as the one in the Cosmos ---- */
+/* it scrolls, and the row centres itself with margins rather than being
+   centred by the flex line: a long write-up on a short screen used to run
+   off both ends and take Close with it */
+.tl-lift{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;
+  overflow-y:auto;overscroll-behavior:contain;
+  justify-content:center;opacity:0;pointer-events:none;transition:opacity .34s ease}
+.tl-lift.on{opacity:1;pointer-events:auto}
+/* one ground, lit from behind the picture, rather than a dark rectangle
+   with a photograph sitting next to it */
+.tl-liftbg{position:fixed;inset:0;
+  background:
+    radial-gradient(70% 70% at 68% 45%, rgba(38,54,96,.55), transparent 72%),
+    radial-gradient(60% 60% at 20% 70%, rgba(200,149,111,.10), transparent 70%),
+    rgba(7,13,28,.93);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+.tl-liftrow{position:relative;z-index:1;margin:auto 0;display:flex;align-items:center;
+  justify-content:center;gap:clamp(18px,2.4vw,40px);
+  padding:clamp(14px,3vh,30px) clamp(16px,3.5vw,48px);width:100%;max-width:1600px}
+.tl-liftside{flex:0 0 auto;width:min(300px,28vw);text-align:left}
+.tl-liftfig{margin:0;flex:0 1 auto;min-width:0;line-height:0;
+  aspect-ratio:var(--ar,1.4);height:84vh;max-height:84vh;max-width:100%;
+  opacity:0;transform:translateY(12px) scale(.985);
+  transition:opacity .55s ease,transform .7s var(--rise)}
+.tl-lift.on .tl-liftfig{opacity:1;transform:none}
+.tl-liftfig img{display:block;width:100%;height:100%;object-fit:contain;
+  box-shadow:0 44px 100px -34px rgba(0,0,0,.9)}
+.tl-lift .rg{font-family:var(--mono);font-size:.78rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--terra)}
+.tl-lift b{display:block;font-family:var(--serif);font-size:1.5rem;font-weight:600;
+  margin:.35rem 0 .25rem;color:var(--ink);line-height:1.15}
+.tl-lift span{display:block;font-size:.86rem;color:var(--dim);font-family:var(--sans);
+  line-height:1.55}
+.tl-lift p{margin:.7rem 0 0;font-family:var(--serif);font-size:.98rem;line-height:1.65;
+  color:var(--dim)}
+.tl-lift p:empty{display:none}
+.tl-btns{display:flex;align-items:center;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+.tl-close{background:none;border:1px solid rgba(169,179,199,.4);color:var(--dim);
+  border-radius:100px;padding:.5em 1.1em;cursor:pointer;font-family:var(--mono);
+  font-size:.8rem;letter-spacing:.1em}
+.tl-steps em{font-style:normal;font-family:var(--mono);font-size:.75rem;
+  letter-spacing:.08em;color:var(--faint);white-space:nowrap}
+.tl-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.2rem}
+.tl-ctl .tl-btns{margin-top:0}
+/* on a small screen the buttons hold the foot of it, and the words fade out
+   as they pass behind */
+@media (max-width:760px),(max-height:560px){
+  .tl-ctl{position:sticky;bottom:0;margin-top:0;padding:2.4rem 0 .9rem;
+    background:linear-gradient(rgba(9,16,34,0),rgb(9,16,34) 2.2rem)}
+}
+.tl-close:hover{border-color:var(--ink);color:var(--ink)}
+.tl-lift a{display:inline-block;font-family:var(--mono);font-size:.8rem;
+  letter-spacing:.1em;text-transform:uppercase;color:#0b1326;background:var(--terra);
+  border-radius:100px;padding:.55em 1.15em;text-decoration:none}
+.tl-lift a:hover{background:var(--gold)}
+.tl-lift a[hidden]{display:none!important}
+
+/* the work, arriving - it flies from the middle of the screen into its year */
+.tl-flyer{position:fixed;z-index:95;pointer-events:none;object-fit:cover;
+  transform-origin:top left;opacity:1;
+  box-shadow:0 30px 90px -20px rgba(0,0,0,.8), 0 0 70px 10px rgba(227,168,119,.35);
+  filter:brightness(1.12)}
+.tl-flyer.go{transition:transform .92s cubic-bezier(.22,.9,.24,1),
+                        opacity .92s cubic-bezier(.5,0,.8,.4),
+                        filter .92s ease;
+  filter:brightness(1)}
+/* the ring closes around the place it lands */
+.tl-cell.found::before{content:'';position:absolute;inset:-26px;border-radius:10px;
+  border:2px solid rgba(227,168,119,.9);opacity:0;
+  animation:tl-close .95s cubic-bezier(.22,.9,.24,1) .15s forwards}
+@keyframes tl-close{
+  0%{inset:-70px;opacity:0;border-color:rgba(227,168,119,0)}
+  35%{opacity:1;border-color:rgba(227,168,119,.9)}
+  100%{inset:-6px;opacity:0;border-color:rgba(227,168,119,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tl-flyer{display:none}
+  .tl-cell.found::before{animation:none}
+}
+
+/* arriving from the Cosmos */
+.tl-cell.found{z-index:5}
+.tl-cell.found img{outline:2px solid #e3a877;outline-offset:5px;
+  box-shadow:0 0 0 7px rgba(227,168,119,.16),0 0 54px 12px rgba(227,168,119,.34);
+  transition:outline-color .7s ease,box-shadow .7s ease}
+.tl-cell.found.letgo img{outline-color:rgba(227,168,119,0);
+  box-shadow:0 0 0 7px rgba(227,168,119,0),0 0 54px 12px rgba(227,168,119,0)}
+
+.tl-fallback{display:none}
+
+/* >>> mobile-layer-begin - lifted verbatim into the override template
+   part by tools/sheet/gen_archive_mobile.py; see the note there. */
+/* ================= THE ARCHIVE, TURNED NINETY DEGREES =================
+   A ribbon read left to right needs a width it cannot have on a phone, so
+   below 760px the same data is read DOWNWARD and a year's HEIGHT becomes
+   its output: 2022 is still a room and 2013 still a doorway. The metaphor
+   survives the rotation, which is the only reason to keep the page at all.
+
+   What was here before set the track to height:auto and stopped. But the
+   cell heights are computed in layout() FROM the track's height, so with
+   the track as tall as the whole archive each work resolved to eighteen
+   thousand pixels wide and the page came out four million deep - a navy
+   void with nothing in it. The sizing had to move into the script; see
+   stacked() in timeline.js. These rules are the other half. */
+@media (max-width:760px){
+  /* the hint explains a drag that no longer exists here - this is a page
+     you scroll, and a page that explains scrolling is talking down */
+  .tl-hint{display:none}
+  /* nothing pans sideways any more, so the arrows have nothing to move */
+  .tl-arrow{display:none}
+  .tl-scale{display:none}
+  .tl-stage{--tlpt:0rem;--tlpb:2.4rem;cursor:auto}
+  .tl-rail{overflow-x:hidden}
+  /* the band's depth: a sane default here so the layout is right at first
+     paint and without script at all, refined by layout() to fit three
+     across whatever the screen turns out to be. It lives on the track
+     rather than on the host because the script writes it as an inline
+     style, and an inline style on the host would still lose to this
+     rule on the track. */
+  .tl-track{height:auto;flex-direction:column;padding:0 16px;
+    --tlch:clamp(74px,22vw,104px)}
+
+  /* ONE WRAPPING FIELD PER YEAR.
+     The two rows a year is split into exist to keep a ribbon's baselines
+     level; stacked they are just a wrap that happens in the wrong place,
+     so they dissolve into their parent and all of a year's works flow as
+     one field. display:contents is exactly that and nothing else. */
+  .tl-yr{display:flex;flex-direction:row;flex-wrap:wrap;
+    justify-content:flex-start;align-items:flex-start;align-content:flex-start;
+    gap:clamp(6px,2vw,9px);
+    border-left:0;border-top:1px solid rgba(169,179,199,.17);
+    padding:1.7rem 0 2rem}
+  .tl-row{display:contents}
+  .tl-row + .tl-row{margin-top:0}
+
+  /* the marker stops floating beside the ribbon and becomes the year's
+     heading. Its rule is a vertical bar with a light falling down it,
+     which has no meaning lying on its side, so it steps out. */
+  .tl-mark{position:static;flex:0 0 100%;flex-direction:row;
+    align-items:baseline;gap:.75rem;margin:0 0 .5rem}
+  .tl-mark .rule{display:none}
+  .tl-mark .num{font-size:1.7rem;color:var(--gold)}
+  .tl-yr.undated .tl-mark .num{font-size:1.15rem}
+  .tl-mark .cnt{margin-top:0;opacity:.72}
+
+  /* --tlch, the band's depth, is the one thing the script writes here.
+     min-width:0 matters as much as the width does: a flex item's automatic
+     minimum is its min-content, and the picture inside reports four hundred
+     intrinsic pixels, so every work claimed a line to itself and sat there
+     at the hundred and twenty-six the ratio gave it with the rest of the
+     screen empty. */
+  .tl-cell{height:var(--tlch,86px);width:calc(var(--ar,1.3) * var(--tlch,86px));
+    min-width:0}
+  .tl-cell:hover img{transform:none}
+  /* a hover tip cannot be hovered, and the project chip is wider than the
+     cell it sits on at this size - the lift carries both */
+  .tl-cell .tip,.tl-cell .pj{display:none}
+
+  /* The sky was a canvas as tall as the document: at two device pixels per
+     css pixel that is tens of millions of pixels to allocate and repaint
+     on a phone. It is the window instead, and the years travel over it. */
+  .tl-sky{position:fixed;inset:0;width:100vw;height:100vh}
+
+  .tl-liftrow{flex-direction:column;align-items:flex-start;gap:.9rem}
+  .tl-liftside{width:100%;order:2}
+  .tl-liftfig{order:1;width:100%;height:auto;max-height:58vh}
+}
+
+/* ---- fifteen tag pills are three hundred pixels of furniture ----
+   Stacked above the archive they pushed the first year clean off a phone
+   screen, so there they fold into a disclosure that names the filter in
+   force. The wrapper is built in the script; above 760px it is held open
+   and its summary never shows, so the row reads exactly as before. */
+.tl-tagbox{margin:0}
+.tl-tagbox > summary{display:none}
+@media (max-width:760px){
+  .tl-tagbox{margin:1.4rem 0 .2rem;border-radius:14px;
+    border:1px solid rgba(169,179,199,.28);background:rgba(10,18,38,.5);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .tl-tagbox > summary{display:flex;align-items:center;gap:.6rem;
+    list-style:none;cursor:pointer;padding:.9em 1.1em;
+    font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--faint)}
+  .tl-tagbox > summary::-webkit-details-marker{display:none}
+  .tl-tagbox > summary b{font-weight:400;color:var(--terra)}
+  .tl-tagbox > summary::after{content:'';margin-left:auto;
+    width:7px;height:7px;margin-bottom:3px;
+    border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+    transform:rotate(45deg);transition:transform .22s var(--out)}
+  .tl-tagbox[open] > summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+  .tl-tags{padding:.1rem 1.05em 1.05em;gap:.45rem .5rem}
+  .tl-tags button{font-size:.78rem;padding:.45em .85em}
+}
+/* <<< mobile-layer-end */
+@media (prefers-reduced-motion:reduce){
+  .tl-cell,.tl-cell img,.tl-liftfig{transition:none}
+}
