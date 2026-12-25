@@ -177,18 +177,22 @@
   border-top:1px solid rgba(169,179,199,.22);padding-top:.5rem}
 
 /* ---- the lift, the same object as the one in the Cosmos ---- */
-.tl-lift{position:fixed;inset:0;z-index:90;display:flex;align-items:center;
+/* it scrolls, and the row centres itself with margins rather than being
+   centred by the flex line: a long write-up on a short screen used to run
+   off both ends and take Close with it */
+.tl-lift{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;
+  overflow-y:auto;overscroll-behavior:contain;
   justify-content:center;opacity:0;pointer-events:none;transition:opacity .34s ease}
 .tl-lift.on{opacity:1;pointer-events:auto}
 /* one ground, lit from behind the picture, rather than a dark rectangle
    with a photograph sitting next to it */
-.tl-liftbg{position:absolute;inset:0;
+.tl-liftbg{position:fixed;inset:0;
   background:
     radial-gradient(70% 70% at 68% 45%, rgba(38,54,96,.55), transparent 72%),
     radial-gradient(60% 60% at 20% 70%, rgba(200,149,111,.10), transparent 70%),
     rgba(7,13,28,.93);
   -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
-.tl-liftrow{position:relative;z-index:1;display:flex;align-items:center;
+.tl-liftrow{position:relative;z-index:1;margin:auto 0;display:flex;align-items:center;
   justify-content:center;gap:clamp(18px,2.4vw,40px);
   padding:clamp(14px,3vh,30px) clamp(16px,3.5vw,48px);width:100%;max-width:1600px}
 .tl-liftside{flex:0 0 auto;width:min(300px,28vw);text-align:left}
@@ -212,6 +216,16 @@
 .tl-close{background:none;border:1px solid rgba(169,179,199,.4);color:var(--dim);
   border-radius:100px;padding:.5em 1.1em;cursor:pointer;font-family:var(--mono);
   font-size:.8rem;letter-spacing:.1em}
+.tl-steps em{font-style:normal;font-family:var(--mono);font-size:.75rem;
+  letter-spacing:.08em;color:var(--faint);white-space:nowrap}
+.tl-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.2rem}
+.tl-ctl .tl-btns{margin-top:0}
+/* on a small screen the buttons hold the foot of it, and the words fade out
+   as they pass behind */
+@media (max-width:760px),(max-height:560px){
+  .tl-ctl{position:sticky;bottom:0;margin-top:0;padding:2.4rem 0 .9rem;
+    background:linear-gradient(rgba(9,16,34,0),rgb(9,16,34) 2.2rem)}
+}
 .tl-close:hover{border-color:var(--ink);color:var(--ink)}
 .tl-lift a{display:inline-block;font-family:var(--mono);font-size:.8rem;
   letter-spacing:.1em;text-transform:uppercase;color:#0b1326;background:var(--terra);

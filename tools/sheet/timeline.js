@@ -4,7 +4,7 @@
 (function(){
 var host = document.getElementById('lswtl');
 if (!host) { return; }
-var F = ['n','t','m','y','s','l','p','a','c'];
+var F = ['n','t','m','y','s','l','p','a','c','k'];
 var Q = String.fromCharCode(8217);
 function un(v){ return String(v || '').split('`').join(Q); }
 
@@ -144,7 +144,7 @@ function cell(it, rows){
     var pj = el('span', 'pj'); pj.textContent = LABEL[it.s] || it.s; b.appendChild(pj);
   }
   var tip = el('span', 'tip'); tip.textContent = it.t; b.appendChild(tip);
-  b.addEventListener('click', function(){ open(it); });
+  b.addEventListener('click', function(){ visit(it); });
   cells.push({node: b, it: it});
   return b;
 }
@@ -310,6 +310,7 @@ var limg = document.getElementById('tlimg');
 var current = null;
 function open(it){
   current = it;
+  document.getElementById('tlcount').textContent = (+it.n) + ' of ' + items.length;
   document.getElementById('tlrg').textContent =
     (LABEL[it.s] || it.s) + (it.y ? '  ' + String.fromCharCode(183) + '  ' + it.y : '');
   document.getElementById('tlt').textContent = it.t;
@@ -333,11 +334,93 @@ function open(it){
   };
   limg.src = it.mid;
   probe.src = it.big;
+  lift.scrollTop = 0;
   lift.classList.add('on');
 }
-function shut(){ current = null; lift.classList.remove('on'); }
+function hide(){ current = null; lift.classList.remove('on'); }
+
+/* ---------- every work has an address ----------
+   /archive/#kant opens that work. The word after the # comes from
+   artworks/slugs.json and never changes once it is there.
+
+   Opening a work from the ribbon adds ONE step to the browser's history and
+   Previous and Next rewrite that step, so Back always closes the work and
+   shows the archive, and is never a walk back through forty drawings. The
+   step carries a mark, so Close knows whether there is an archive behind it
+   to go back to or whether the visitor arrived straight at the work. */
+var opened = null;   /* the work whose tile the visitor last left */
+function bySlug(k){
+  var i;
+  for (i = 0; i < items.length; i++) { if (items[i].k === k) { return items[i]; } }
+  return null;
+}
+function fromAddress(){
+  var h = document.location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) { return null; }
+  return h ? bySlug(h.toLowerCase()) : null;
+}
+/* ?piece= is how the Cosmos points at a tile. It is dropped here, or a copied
+   link would carry two works. Anything else, a draft preview say, is kept. */
+function address(k){
+  var q = document.location.search;
+  if (q.indexOf('?piece=') === 0) { q = ''; }
+  return document.location.pathname + q + (k ? '#' + k : '');
+}
+function ours(){ var s = window.history.state; return s ? s.lswWork === 1 : false; }
+
+function visit(it){
+  opened = it;
+  window.history.pushState({lswWork: 1}, '', address(it.k));
+  open(it);
+}
+/* Previous and Next keep to the filter in force, and go round at the ends */
+function step(dir){
+  if (!current) { return; }
+  var list = cells.filter(function(c){ return c.node.getAttribute('data-off') !== '1'; })
+                  .map(function(c){ return c.it; });
+  var at = list.indexOf(current);
+  if (at === -1) { list = items; at = list.indexOf(current); }
+  var it = list[(at + dir + list.length) % list.length];
+  window.history.replaceState(window.history.state, '', address(it.k));
+  open(it);
+}
+function shut(){
+  if (!current) { return; }
+  if (ours()) { window.history.back(); return; }   /* sync() does the closing */
+  leave();
+  window.history.replaceState(null, '', address(''));
+}
+/* close, and leave the visitor beside the work they were last looking at */
+function leave(){
+  var it = current;
+  hide();
+  if (!it) { return; }
+  if (it === opened) { return; }
+  opened = it;
+  /* a moment later, because Back puts the page's old scroll position back */
+  window.setTimeout(function(){ if (!current) { bring(it); } }, 60);
+}
+function bring(it){
+  var node = null;
+  cells.forEach(function(c){ if (c.it === it) { node = c.node; } });
+  if (!node) { return; }
+  if (stacked()) { node.scrollIntoView({block: 'center', behavior: 'instant'}); return; }
+  var r = node.getBoundingClientRect(), box = rail.getBoundingClientRect();
+  var to = rail.scrollLeft + (r.left - box.left) - (rail.clientWidth - r.width) / 2;
+  rail.scrollLeft = to;
+  aim = rail.scrollLeft; shown = aim;
+}
+/* Back, Forward, and an address typed or pasted over this one */
+function sync(){
+  var it = fromAddress();
+  if (it) { if (it !== current) { open(it); } }
+  else if (current) { leave(); }
+}
+window.addEventListener('popstate', sync);
 document.getElementById('tlx').addEventListener('click', shut);
 document.getElementById('tlliftbg').addEventListener('click', shut);
+document.getElementById('tlprev').addEventListener('click', function(){ step(-1); });
+document.getElementById('tlnext').addEventListener('click', function(){ step(1); });
 window.addEventListener('keydown', function(e){ if (e.key === 'Escape') { shut(); } });
 
 /* ---------- the wheel glides the ribbon sideways ----------
@@ -432,11 +515,20 @@ arrows();
 
 /* keys: the ribbon answers arrows and Home and End */
 window.addEventListener('keydown', function(e){
-  if (stacked()) { return; }
   var k = e.key;
-  var step = rail.clientWidth * 0.8;
-  if (k === 'ArrowRight') { e.preventDefault(); nudge(step); }
-  if (k === 'ArrowLeft') { e.preventDefault(); nudge(-step); }
+  /* with a work open they turn to the next one. Alt or Command with an arrow
+     is the browser's own Back and Forward, so those are left alone. */
+  if (e.altKey) { return; }
+  if (e.metaKey) { return; }
+  if (current) {
+    if (k === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (k === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    return;
+  }
+  if (stacked()) { return; }
+  var far = rail.clientWidth * 0.8;
+  if (k === 'ArrowRight') { e.preventDefault(); nudge(far); }
+  if (k === 'ArrowLeft') { e.preventDefault(); nudge(-far); }
   if (k === 'Home') { e.preventDefault(); nudge(-1e7); }
   if (k === 'End') { e.preventDefault(); nudge(1e7); }
 });
@@ -529,6 +621,7 @@ cells.forEach(function(c){
   if (im) { im.addEventListener('load', nudgeScale); }
 });
 relayout();
+sync();   /* arriving at a work's own address */
 
 /* ---------- arriving from the Cosmos ---------- */
 (function(){

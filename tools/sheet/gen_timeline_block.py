@@ -18,11 +18,12 @@ and depends on nothing else on the site.
 Transport: a core/html block may hold no double quote anywhere, and an inline
 script may hold no ampersand - WordPress rewrites both.
 """
-import csv, os, re, sys
+import csv, json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CSV_PATH = os.path.join(ROOT, "artworks", "artworks.csv")
 EXTRA_PATH = os.path.join(ROOT, "tools", "sheet", "project-extra.json")
+SLUGS_PATH = os.path.join(ROOT, "artworks", "slugs.json")
 OUT_DIR = os.path.join(ROOT, "build")
 
 PROJECTS = {
@@ -68,6 +69,7 @@ def read_items():
         out.append({"t": r["title"].strip() or "Untitled", "m": r["meta"].strip(),
                     "y": r["year"].strip(), "s": r["section"].strip(),
                     "l": r["label"].strip(), "c": r["caption"].strip(), "p": p,
+                    "alt": r["alt"].strip(),
                     "a": ""})
     import json
     if os.path.exists(EXTRA_PATH):
@@ -79,11 +81,56 @@ def read_items():
                 seen.add(pp)
                 out.append({"t": it.get("alt", "").strip() or "Untitled", "m": "",
                             "y": it.get("y", "").strip(), "s": slug, "l": "",
-                            "c": "", "p": pp, "a": ""})
+                            "c": "", "p": pp, "a": "", "alt": ""})
     return out
 
 
-ORDER = ["n", "t", "m", "y", "s", "l", "p", "a", "c"]
+ORDER = ["n", "t", "m", "y", "s", "l", "p", "a", "c", "k"]
+
+
+def slugify(v):
+    s = re.sub("[\u2019'`]", "", v.replace("\u0153", "oe"))
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    while len(s) > 60:                 # stop at a whole word
+        s = s.rpartition("-")[0] or s[:60]
+    return s
+
+
+def assign_slugs(items):
+    """Give every work the word that follows # in its address.
+
+       The words live in artworks/slugs.json, keyed by the picture's upload
+       path, and one that is there is never changed: correcting a title must
+       not break a link somebody has already sent. A new work gets one from
+       its title, or from its alt text when it has no title. To choose a
+       nicer word, edit the file before the page is published."""
+    known = {}
+    if os.path.exists(SLUGS_PATH):
+        known = json.load(open(SLUGS_PATH, encoding="utf-8"))
+    used = set(known.values())
+    if len(used) != len(known):
+        sys.exit("!! two works share an address in artworks/slugs.json")
+    for k in used:
+        if slugify(k) != k:
+            sys.exit("!! %r in artworks/slugs.json: use a-z, 0-9 and - only" % k)
+    added = 0
+    for it in items:
+        if it["p"] not in known:
+            base = slugify("" if it["t"] == "Untitled" else it["t"])
+            base = base or slugify(it["alt"]) or it["s"]
+            k, n = base, 2
+            while k in used:
+                k, n = "%s-%d" % (base, n), n + 1
+            known[it["p"]] = k
+            used.add(k)
+            added += 1
+        it["k"] = known[it["p"]]
+    if added:
+        with open(SLUGS_PATH, "w", encoding="utf-8") as fh:
+            json.dump(known, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+    return added
 
 
 def aspects():
@@ -120,6 +167,7 @@ def main():
     ordered = dated + undated
     for n, it in enumerate(ordered):
         it["n"] = "%03d" % (n + 1)
+    added = assign_slugs(ordered)
 
     packed = "|".join("~".join(clean(it.get(k, "")) for k in ORDER) for it in ordered)
     secs = "^".join("%s:%s" % (clean(k), clean(v)) for k, v in SECTION_LABEL.items())
@@ -164,13 +212,17 @@ def main():
              "<div class='tl-liftside'>"
              "<div class='rg' id='tlrg'></div><b id='tlt'></b><span id='tlm'></span>"
              "<p id='tlc'></p>"
-             "<div class='tl-btns'><button class='tl-close' id='tlx'>Close</button>"
-             "<a id='tlgo' href='#'>See the project &rarr;</a></div>"
+             "<div class='tl-ctl'><div class='tl-btns tl-steps'>"
+             "<button class='tl-close' id='tlprev' type='button'>Previous</button>"
+             "<button class='tl-close' id='tlnext' type='button'>Next</button>"
+             "<em id='tlcount'></em></div>"
+             "<div class='tl-btns'><button class='tl-close' id='tlx' type='button'>Close</button>"
+             "<a id='tlgo' href='#'>See the project &rarr;</a></div></div>"
              "</div>"
              "<figure class='tl-liftfig'><img id='tlimg' alt=''></figure>"
              "</div></div>"
              "<ul class='tl-fallback'>" +
-             "".join("<li><a href='/archive/'>" + clean(it["t"]).replace("`", "&#39;") +
+             "".join("<li><a href='/archive/#" + it["k"] + "'>" + clean(it["t"]).replace("`", "&#39;") +
                      "</a><span> " + (clean(it["y"]) or "undated") + "</span></li>"
                      for it in ordered) +
              "</ul>"
@@ -194,6 +246,7 @@ def main():
     for y in sorted(years):
         print("   %s  %s%d" % (y, "#" * years[y], years[y]))
     print("block %d bytes, no double quote, no ampersand in script" % len(block))
+    print("%d addresses, %d new in artworks/slugs.json" % (len(ordered), added))
     print("aspect known for %d of %d; %d will size themselves on load"
           % (len(items) - missing, len(items), missing))
     return 0
